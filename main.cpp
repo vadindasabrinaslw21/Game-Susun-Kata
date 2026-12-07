@@ -36,3 +36,44 @@ void loading() {
     }
     napms(300);
 }
+
+void gambar(int no, int skor, int nyawa, string huruf, string clueTampil, string jawab) {
+    erase(); garis(1, 2, "SUSUN KATA", 0);
+    mvprintw(5, 2, "Soal %d/3    Skor: %d    Nyawa: ", no, skor);
+    for (int i = 0; i < NYAWA; i++) {
+        if (i < nyawa) printw("<3 "); else printw("x  ");
+    }
+    mvprintw(7, 2, "CLUE : %s", clueTampil.c_str());
+    mvprintw(9, 2, "Susun huruf berikut menjadi kata yang benar:");
+    mvprintw(11, 8, ">>  %s <<", huruf.c_str());
+    mvprintw(13, 2, "(Ketik jawaban lalu ENTER, BACKSPACE untuk hapus)");
+    mvprintw(15, 2, "Waktu: %2d detik | Jawaban: %s", sisa, jawab.c_str());
+    refresh();
+}
+// return: 1 = benar, 0 = salah, -1 = waktu habis
+int ronde(int idx, string acak, int nyawa, int skor) {
+    string huruf = "", jawab = "";
+    int hasil = -1;
+    for (int i = 0; i < (int)acak.size(); i++) { huruf += (char)(acak[i] - 32); huruf += ' '; }
+    sisa = WAKTU;
+    gambar(idx + 1, skor, nyawa, huruf, "", jawab);
+    animasi(7, 9, clue[idx], 25);
+    time_t mulai = time(0);
+    timeout(100);                                      // getch() tidak menunggu lebih dari 0,1 detik
+    while (sisa > 0) {
+        gambar(idx + 1, skor, nyawa, huruf, clue[idx], jawab);
+        int k = getch();
+        sisa = WAKTU - (int)(time(0) - mulai);
+        if (sisa < 0) sisa = 0;
+        if (k == '\n') {
+            if (jawab == kata[idx]) hasil = 1; else hasil = 0;
+            break;
+        }
+        if (k == 127 || k == 8 || k == KEY_BACKSPACE) {
+            if (jawab.size() > 0) jawab.pop_back();
+        } else if (k >= 'A' && k <= 'Z') jawab += (char)(k + 32);
+        else if (k >= 'a' && k <= 'z') jawab += (char)k;
+    }
+    timeout(-1);
+    return hasil;
+}
